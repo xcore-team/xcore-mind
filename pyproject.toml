@@ -1,0 +1,17 @@
+[project]
+name = "xmind"
+version = "0.1.0"
+description = "XMind AI Layer for XCore"
+dependencies = [
+    "langchain",
+    "langchain-openai",
+    "langchain-ollama",
+    "langchain-anthropic",
+    "langchain-google-genai",
+    "pyyaml",
+    "openai",
+    "pydantic",
+]
+
+[tool.uv]
+managed = true

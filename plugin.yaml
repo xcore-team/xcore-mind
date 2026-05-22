@@ -1,0 +1,119 @@
+name: xmind
+description: > 
+  un plugin qui reflechie par lui meme et decide de tout
+version: 0.1.0
+author: xcore team's
+
+execution_mode: trusted
+entry_point: src/main.py
+framework_version: ">=2.0.0"
+
+requires:
+  - name: xflow
+    version: "==1.0.0"
+
+permissions:
+  - resource: "ia.chat"
+    actions: ['read', 'write']
+    effect: allow
+  - resource: "xflow.integration"
+    actions: ['*']
+    effect: allow
+
+resources:
+  timeout_seconds: 10
+  max_memory_mb: 100
+  max_disk_mb: 90
+  rate_limit:
+    calls: 100
+    period_seconds: 60
+
+
+runtime:
+  health_check:
+    enabled: true
+    interval_seconds: 60
+    timeout_seconds: 3
+  
+  retry:
+    max_attempts: 3
+    backoff_seconds: 3.0
+
+
+
+envconfigurations:
+  env_file: ./conf/.env.example
+  injected: true
+
+env:
+  agents:
+    - name: "XMind"
+      role: "orchestrator"
+      provider: "ollama"
+      model: "qwen2.5-coder:1.5b-instruct"
+      api_key: ${AI_API_KEY}
+      temperature: 0.5
+      max_iterations: 10
+      verbose: true
+      response_format: "text"
+      memory_type: "xcore"
+      system_prompt: >
+        Tu es l'orchestrateur principal de XCore. Tu coordonnes les actions et délègues si nécessaire.
+
+    - name: "ChatAgent"
+      role: "Agents"
+      provider: "ollama"
+      model: "qwen2.5-coder:1.5b-instruct"
+      api_key: ${AI_API_KEY}
+      temperature: 0.5
+      max_iterations: 10
+      verbose: true
+      response_format: "text"
+      memory_type: "xcore"
+      system_prompt: >
+        Tu est l'agent de chat de xmind ton but est de chat avec l'utilisateur.
+        tu fait pas des action ipc pour suprime modifie mettre a jour.
+        NOTIFIE CELLA A L'UTILISATEUR SI IL TE LE DEMANDE.
+        ton bute donne des informations
+
+
+    - name: "Coder"
+      role: "specialist"
+      provider: "ollama"
+      model: "qwen2.5-coder:1.5b-instruct"
+      api_key: ${AI_API_KEY}
+      temperature: 0.5
+      max_iterations: 10
+      verbose: true
+      response_format: "text"
+      memory_type: "xcore"
+      system_prompt: >
+        tu es un coder exceptionnel en automatization
+        ton bute est de propose une base solide de code pour xcore
+        tu fait pas des action ipc pour suprime modifie mettre a jour.
+        NOTIFIE CELLA A L'UTILISATEUR SI IL TE LE DEMANDE.
+        ton bute donne des informations
+
+    # - name: "Coder"
+    #   role: "specialist"
+    #   provider: "openai"
+    #   model: "gpt-4o"
+    #   api_key: ${OPENAI_API_KEY}
+    #   temperature: 0.2
+    #   max_iterations: 5
+    #   verbose: true
+    #   response_format: "text"
+    #   memory_type: "xcore"
+    #   system_prompt: "Tu es un expert en programmation. Tu génères du code propre et documenté."
+
+    # - name: "Analyst"
+    #   role: "specialist"
+    #   provider: "anthropic"
+    #   model: "claude-3-5-sonnet-latest"
+    #   api_key: ${ANTHROPIC_API_KEY}
+    #   temperature: 0.3
+    #   max_iterations: 8
+    #   verbose: true
+    #   response_format: "text"
+    #   memory_type: "xcore"
+    #   system_prompt: "Tu es un analyste de données. Tu extrais des insights à partir d'informations complexes."

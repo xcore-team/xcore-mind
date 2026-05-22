@@ -1,0 +1,11 @@
+{
+  "plugin": "XMind",
+  "display_name": "XMind",
+  "description": "XMind : Couche IA d'automatisation intelligente multi-agents.",
+  "xflow_supported": true,
+  "ipc_actions": ["chat", "api.chat", "web.chat"],
+  "events": {
+    "listens": [],
+    "emits": []
+  }
+}
