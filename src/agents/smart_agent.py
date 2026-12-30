@@ -98,19 +98,3 @@ Fournis une réponse finale complète et concise.
         final_answer = self.synthesize(user_input, plan, results)
         
         return final_answer
-
-# --- Exemple d'utilisation (Simulation) ---
-if __name__ == "__main__":
-    # Outils factices
-    def calculator(expr: str): return eval(expr)
-    def web_search(q: str): return f"Information trouvée pour {q}: La capitale de la France est Paris."
-    def get_date(): return "2024-05-20"
-
-    # Note: Nécessite une clé API réelle pour fonctionner
-    # agent = SmartAgent(api_key="sk-...")
-    # agent.register_tool("calculator", calculator, "Calcule des expressions mathématiques.")
-    # agent.register_tool("web_search", web_search, "Recherche sur le web.")
-    # agent.register_tool("get_date", get_date, "Donne la date actuelle.")
-    
-    # print(agent.invoke("Quelle est la capitale de la France et quel sera le résultat de 123 * 456 ?"))
-    print("Agent SmartAgent prêt. (Exemple commenté car nécessite clé API)")

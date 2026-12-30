@@ -4,9 +4,11 @@ Registre des outils disponibles pour les agents.
 Ajoute tes propres outils avec le décorateur @tool de LangChain,
 puis enregistre-les via ToolRegistry.register().
 """
+import ast
 import datetime
 import json
 import math
+import operator
 from typing import Callable, Dict, List, Optional
 
 from langchain_core.tools import tool, BaseTool
@@ -22,16 +24,47 @@ def get_current_datetime() -> str:
     return datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+_OPERATORS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
+
+def _evaluate(node: ast.AST):
+    """Calcule un nœud arithmétique : l'expression vient d'un modèle, jamais d'eval()."""
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        return node.value
+    if isinstance(node, ast.BinOp) and type(node.op) in _OPERATORS:
+        left, right = _evaluate(node.left), _evaluate(node.right)
+        if isinstance(node.op, ast.Pow) and abs(right) > 1000:
+            raise ValueError("exposant trop grand")
+        return _OPERATORS[type(node.op)](left, right)
+    if isinstance(node, ast.UnaryOp) and type(node.op) in _OPERATORS:
+        return _OPERATORS[type(node.op)](_evaluate(node.operand))
+    if isinstance(node, ast.Name) and isinstance(getattr(math, node.id, None), float):
+        return getattr(math, node.id)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
+        function = getattr(math, node.func.id, None)
+        if callable(function) and not node.func.id.startswith("_"):
+            return function(*(_evaluate(arg) for arg in node.args))
+    raise ValueError("expression non prise en charge")
+
+
 @tool
 def calculate(expression: str) -> str:
     """
     Évalue une expression mathématique simple.
     Exemples: '2 + 2', 'sqrt(16)', '3 ** 4'
     """
-    safe_globals = {k: getattr(math, k) for k in dir(math) if not k.startswith("_")}
     try:
-        result = eval(expression, {"__builtins__": {}}, safe_globals)  # noqa: S307
-        return str(result)
+        return str(_evaluate(ast.parse(expression.strip(), mode="eval").body))
     except Exception as exc:
         return f"Erreur de calcul: {exc}"
 

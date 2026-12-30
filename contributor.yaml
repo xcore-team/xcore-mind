@@ -1,0 +1,10 @@
+version: "1"
+project: xmind
+description: "Agents d'IA pour xcore"
+
+maintainers:
+  - name: traoreera
+    github: traoreera
+    role: Lead Maintainer
+
+contributors: []
