@@ -1,0 +1,9 @@
+# xcore fournit déjà fastapi, pydantic, pyyaml et apscheduler.
+langchain==1.7.1
+langchain-core==1.9.8
+langchain-classic==1.1.0
+langchain-openai==1.8.11
+langchain-ollama==1.2.0
+langchain-anthropic==1.9.3
+langchain-google-genai==4.6.1
+openai==3.76.1

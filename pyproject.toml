@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "XMind AI Layer for XCore"
 dependencies = [
     "langchain",
+    "langchain-core",
+    "langchain-classic",
     "langchain-openai",
     "langchain-ollama",
     "langchain-anthropic",
